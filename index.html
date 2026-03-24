@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUBG Mobile Event</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Teko для игрового стиля -->
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Иконки FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Teko', sans-serif;
+            background-color: #008CF5; /* Основной синий цвет фона */
+        }
+        .gaming-font {
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+        }
+        /* Анимация пульсации для таймера */
+        @keyframes pulse-red {
+            0% { color: white; }
+            50% { color: #ffcccc; }
+            100% { color: white; }
+        }
+        .timer-anim {
+            animation: pulse-red 2s infinite;
+        }
+        /* Стиль для выбранной карточки */
+        .item-card.selected {
+            border: 4px solid #D1F236;
+            transform: scale(1.02);
+        }
+        /* Анимация появления тоста */
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideDown 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start py-8 px-4 relative">
+
+    <!-- Тост-уведомление (ошибки) -->
+    <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-[60] hidden">
+        <div class="bg-red-600 text-white px-8 py-3 rounded shadow-[0_0_15px_rgba(255,0,0,0.5)] flex items-center gap-3 border-2 border-red-400">
+            <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+            <span id="toast-msg" class="text-xl font-bold tracking-wide uppercase">Error</span>
+        </div>
+    </div>
+
+    <!-- Логотип / Заголовок -->
+    <div class="text-center mb-2">
+        <h1 class="text-8xl font-bold text-white tracking-widest gaming-font mb-0 leading-none">PUBG</h1>
+        <h2 class="text-6xl font-bold text-white tracking-[0.2em] leading-none mb-2">MOBILE</h2>
+    </div>
+
+    <!-- Таймер -->
+    <div class="mb-6 text-center">
+        <p class="text-white text-4xl font-bold tracking-wider timer-anim">TIME LEFT: <span id="timer">04:12</span></p>
+    </div>
+
+    <!-- Форма ввода ID -->
+    <div class="w-full max-w-md space-y-4 relative z-10" id="id-section">
+        <!-- Поле ввода -->
+        <div class="bg-white rounded flex items-center p-1 shadow-lg transform -skew-x-6 transition-all duration-200" id="id-container">
+            <div class="bg-gray-200 px-3 py-2 rounded-l transform skew-x-6 mx-1">
+                <i class="fa-solid fa-user text-gray-600 text-xl"></i>
+            </div>
+            <!-- Поле ввода пустое -->
+            <input type="number" placeholder="" class="w-full px-4 py-3 text-2xl font-bold text-gray-800 outline-none transform skew-x-6 placeholder-gray-400 bg-transparent" id="playerId">
+        </div>
+
+        <!-- Кнопка "Claim" -->
+        <button onclick="claimItems()" class="w-full bg-[#D1F236] hover:bg-[#c3e425] active:bg-[#b0ce20] text-gray-900 text-3xl font-bold py-3 rounded shadow-[0_4px_0_rgb(0,0,0,0.2)] transition-all active:shadow-none active:translate-y-1 uppercase tracking-wider transform -skew-x-6 mt-4">
+            <span class="block transform skew-x-6">Claim Items</span>
+        </button>
+        
+        <p class="text-center text-blue-200 text-xs mt-2 opacity-60">Designed By Insta: GabrgamesOfficial</p>
+    </div>
+
+    <!-- Секция выбора предметов -->
+    <div class="w-full max-w-md mt-10">
+        <h3 class="text-white text-3xl font-bold text-center mb-6 uppercase tracking-wider gaming-font">Select Your Items</h3>
+        
+        <!-- Сетка карточек -->
+        <div class="grid grid-cols-2 gap-4" id="items-grid">
+            
+            <!-- Карточка 1 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/v86Rttwb/68a6ed763d438.webp" alt="Item Image" class="max-h-full object-contain drop-shadow-lg filter group-hover:brightness-110">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">UC</p>
+                    <p class="text-[#D1F236] text-sm font-bold">BONUS +60</p>
+                </div>
+            </div>
+
+            <!-- Карточка 2 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/9FtnLx82/be878ce3bfea796d0981c86ed54fa7c3.jpg" alt="Item Image" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">GLACIER M416</p>
+                    <p class="text-[#D1F236] text-sm font-bold">EPIC</p>
+                </div>
+            </div>
+
+            <!-- Карточка 3 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/CxxmmwnW/1.avif" alt="Item Image" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">X-SUIT</p>
+                    <p class="text-[#D1F236] text-sm font-bold">MYTHIC</p>
+                </div>
+            </div>
+
+            <!-- Карточка 4 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/XqDpWKxF/images-(3).jpg" alt="Item Image" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">MATERIALS</p>
+                    <p class="text-[#D1F236] text-sm font-bold">x10 PACK</p>
+                </div>
+            </div>
+
+            <!-- Карточка 5 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/7Z4fkLn7/prize1.png" alt="Ultimate Mummy" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">ULTIMATE MUMMY</p>
+                    <p class="text-[#D1F236] text-sm font-bold">EXCLUSIVE</p>
+                </div>
+            </div>
+
+            <!-- Карточка 6 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/wTmmzZ8T/images-(4).jpg" alt="M4 The Fool" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">M4 THE FOOL</p>
+                    <p class="text-[#D1F236] text-sm font-bold">MAX LEVEL</p>
+                </div>
+            </div>
+
+            <!-- Карточка 7 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/SsgWXMVw/lizard-roar.png" alt="M4 Lizard" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">M4 LIZARD ROAR</p>
+                    <p class="text-[#D1F236] text-sm font-bold">UPGRADABLE</p>
+                </div>
+            </div>
+
+            <!-- Карточка 8 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/13ywKB24/desktop-wallpaper-view-9-mobile-blood-raven-x-suit-pubg.jpg" alt="Blood Raven" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">BLOOD RAVEN</p>
+                    <p class="text-[#D1F236] text-sm font-bold">X-SUIT</p>
+                </div>
+            </div>
+
+            <!-- Карточка 9 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/VsRYCFqK/hq720.jpg" alt="BGMI X-SUIT" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">BGMI X-SUIT</p>
+                    <p class="text-[#D1F236] text-sm font-bold">NEW ERA</p>
+                </div>
+            </div>
+
+            <!-- Карточка 10 -->
+            <div class="item-card bg-[#9E1823] rounded-lg overflow-hidden shadow-xl cursor-pointer transition-transform hover:scale-105 relative group" onclick="selectCard(this)">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="h-40 w-full flex items-center justify-center p-4 relative z-10">
+                    <img src="https://i.postimg.cc/mkNNb5JC/photo-2025-12-05-17-12-15.jpg" alt="Lamborghini" class="max-h-full object-contain drop-shadow-lg">
+                </div>
+                <div class="bg-black/80 py-2 px-1 text-center relative z-10 border-t border-white/10">
+                    <p class="text-white font-bold text-xl tracking-wide">LAMBORGHINI</p>
+                    <p class="text-[#D1F236] text-sm font-bold">SUPER CARS</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Модальное окно (скрыто по умолчанию) -->
+    <div id="modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div id="modal-inner" class="bg-[#1a1a1a] border-2 border-[#D1F236] p-6 rounded-lg max-w-sm w-full mx-4 text-center shadow-[0_0_20px_rgba(209,242,54,0.3)] min-h-[300px] flex flex-col items-center justify-center transition-all">
+            <!-- Контент будет меняться через JS -->
+        </div>
+    </div>
+
+    <script>
+        // Функция для показа тост-уведомлений
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-msg');
+            
+            msg.innerText = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-enter');
+            
+            // Скрыть через 3 секунды
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('toast-enter');
+            }, 3000);
+        }
+
+        // Функция выбора карточки (Теперь с мультивыбором)
+        function selectCard(element) {
+            // Проверяем, выбрана ли уже эта карточка
+            const isSelected = element.classList.contains('selected');
+
+            if (isSelected) {
+                // Если выбрана -> снимаем выделение
+                element.classList.remove('selected');
+                element.querySelector('.bg-black\\/80').classList.remove('bg-[#D1F236]', 'text-black');
+                element.querySelector('.bg-black\\/80').classList.add('bg-black/80', 'text-white');
+            } else {
+                // Если не выбрана -> выделяем (не сбрасывая остальные)
+                element.classList.add('selected');
+                element.querySelector('.bg-black\\/80').classList.remove('bg-black/80', 'text-white');
+                element.querySelector('.bg-black\\/80').classList.add('bg-[#D1F236]', 'text-black');
+            }
+        }
+
+        // Вспомогательная функция для обновления HTML в модалке
+        function updateModalContent(htmlContent) {
+            document.getElementById('modal-inner').innerHTML = htmlContent;
+        }
+
+        // Функция кнопки Claim
+        function claimItems() {
+            const idInput = document.getElementById('playerId');
+            // Проверяем, есть ли ХОТЯ БЫ ОДНА выбранная карточка
+            const selectedItems = document.querySelectorAll('.item-card.selected');
+            const idContainer = document.getElementById('id-container');
+            const itemsGrid = document.getElementById('items-grid');
+            
+            if (!idInput.value) {
+                // Подсветка поля ввода красным
+                idContainer.classList.add('ring-4', 'ring-red-500', 'bg-red-100');
+                setTimeout(() => idContainer.classList.remove('ring-4', 'ring-red-500', 'bg-red-100'), 500);
+                
+                showToast("ENTER YOUR PLAYER ID!");
+                idInput.focus();
+                return;
+            }
+
+            if (selectedItems.length === 0) {
+                // Подсветка сетки предметов
+                itemsGrid.classList.add('ring-4', 'ring-red-500', 'rounded-lg');
+                setTimeout(() => itemsGrid.classList.remove('ring-4', 'ring-red-500', 'rounded-lg'), 500);
+                
+                // Прокрутка к предметам
+                itemsGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                showToast("SELECT AT LEAST ONE ITEM!");
+                return;
+            }
+
+            const playerId = idInput.value;
+            const itemsCount = selectedItems.length;
+            const modal = document.getElementById('modal');
+            
+            // 1. Открываем модалку и показываем "Поиск"
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            updateModalContent(`
+                <div class="text-[#D1F236] text-6xl mb-6 animate-spin">
+                    <i class="fa-solid fa-circle-notch"></i>
+                </div>
+                <h3 class="text-white text-2xl font-bold mb-2 uppercase tracking-widest animate-pulse">Searching ID...</h3>
+                <p class="text-gray-400 text-sm font-sans">Connecting to server: <span class="text-[#D1F236]">${playerId}</span></p>
+            `);
+
+            // 2. Через 2 секунды - "Игрок найден / Отправка"
+            setTimeout(() => {
+                updateModalContent(`
+                    <div class="text-[#D1F236] text-6xl mb-6">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <h3 class="text-white text-2xl font-bold mb-2 uppercase tracking-widest">Player Found!</h3>
+                    <p class="text-gray-300 text-sm font-sans mb-4">Sending ${itemsCount} items to account...</p>
+                    <div class="w-full bg-gray-700 rounded-full h-2.5 mb-2 relative overflow-hidden">
+                        <div class="bg-[#D1F236] h-2.5 rounded-full absolute top-0 left-0 w-full animate-[wiggle_1s_ease-in-out_infinite]" style="animation: loadingBar 1.5s ease-in-out infinite;"></div>
+                    </div>
+                    <style>
+                        @keyframes loadingBar { 0% { left: -100%; } 100% { left: 100%; } }
+                    </style>
+                `);
+
+                // 3. Еще через 2.5 секунды - "Успех"
+                setTimeout(() => {
+                    updateModalContent(`
+                        <div class="text-[#D1F236] text-6xl mb-4">
+                            <i class="fa-solid fa-check-circle"></i>
+                        </div>
+                        <h3 class="text-white text-3xl font-bold mb-2 uppercase">Success!</h3>
+                        <p class="text-gray-300 text-lg mb-6 font-sans">${itemsCount} Items successfully sent to:<br><span class="text-[#D1F236] font-bold tracking-wider">${playerId}</span></p>
+                        <button onclick="closeModal()" class="bg-[#D1F236] text-black w-full py-3 font-bold text-xl rounded uppercase hover:bg-white transition-colors shadow-lg">Close</button>
+                    `);
+                }, 2500);
+
+            }, 2000);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('modal').classList.remove('flex');
+        }
+
+        // Простой таймер
+        let time = 4 * 60 + 12; // 4 минуты 12 секунд
+        const timerElement = document.getElementById('timer');
+        
+        setInterval(() => {
+            const minutes = Math.floor(time / 60);
+            let seconds = time % 60;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            timerElement.innerText = `0${minutes}:${seconds}`;
+            if (time > 0) time--;
+        }, 1000);
+    </script>
+</body>
+</html>
